@@ -1,7 +1,7 @@
 {
- "name": "RDC Daily Report · Ilhabela",
+ "name": "RDC Daily Report",
  "short_name": "RDC",
- "description": "RDC Daily Report · Ilhabela",
+ "description": "RDC Daily Report",
  "id": "./",
  "start_url": "./",
  "scope": "./",
