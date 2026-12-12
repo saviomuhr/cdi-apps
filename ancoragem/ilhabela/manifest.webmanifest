@@ -1,7 +1,7 @@
 {
- "name": "Plano de Ancoragem · Ilhabela",
+ "name": "Plano de Ancoragem",
  "short_name": "Ancoragem",
- "description": "Plano de Ancoragem para Andaime · FPSO Cidade de Ilhabela",
+ "description": "Plano de Ancoragem para Andaime · todas as unidades",
  "id": "./",
  "start_url": "./",
  "scope": "./",
