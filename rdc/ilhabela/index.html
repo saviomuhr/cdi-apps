@@ -184,6 +184,18 @@ body.no-flotel .fl-only{display:none!important}
 .rchip:hover{border-color:var(--accent);color:var(--accent)}
 .rchip.on{opacity:.4;pointer-events:none}
 .rchip small{font-weight:500;color:var(--text-muted)}
+.res-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res-bar .spacer{flex:1}
+.res-bar .btn .chev{transition:transform .15s}
+.res-bar .btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.roster-box{border:1px dashed var(--border-mid);border-radius:var(--r);padding:10px;background:var(--surface)}
+.res-full{display:flex;flex-direction:column;gap:12px}
+.res-sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.res-sum:hover{border-color:var(--accent)}
+.res-sum .slbl{font-size:12.5px;font-weight:700;color:var(--text-mid);margin-right:2px}
+.res-sum .sname{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--text-mid)}
+.res-sum .sname small{font-weight:700;color:var(--text-muted);font-size:11px}
+.res-sum .shint{font-size:12px;color:var(--accent);font-weight:700;margin-left:auto}
 
 /* ── TASKS ── */
 .tasks{display:flex;flex-direction:column;gap:12px}
@@ -445,6 +457,7 @@ body.no-flotel .fl-only{display:none!important}
   <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 8a4 4 0 0 1-1 7.9H7z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -530,7 +543,14 @@ body.no-flotel .fl-only{display:none!important}
     <section class="sec" id="s-res">
       <div class="sec-bar"><h2>Resource</h2><span class="sub" data-t="resSub">Equipe do dia</span><span class="spacer"></span><span class="pill" id="pillRes">0 / 11</span></div>
       <div class="sec-body">
-        <div class="roster" id="roster"></div>
+        <div class="res-bar">
+          <button class="btn sm" type="button" id="btnRosterTgl" aria-expanded="false" aria-controls="rosterBox"><svg class="i"><use href="#i-users"/></svg><span id="lblRosterTgl"></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" type="button" id="btnResFold" aria-expanded="true" aria-controls="resFull"><span id="lblResFold"></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+        </div>
+        <div class="roster-box" id="rosterBox" hidden><div class="roster" id="roster"></div></div>
+        <button type="button" class="res-sum" id="resSum" hidden></button>
+        <div class="res-full" id="resFull">
         <div class="res-head"><span></span><span class="lbl" data-t="name">Nome</span><span class="lbl co-only" data-t="company">Empresa</span><span class="lbl" data-t="func">Função</span><span class="lbl" data-t="local">Local</span><span></span></div>
         <div class="res-list" id="resList"></div>
         <div class="sec-tools">
@@ -541,6 +561,7 @@ body.no-flotel .fl-only{display:none!important}
           <button class="btn ghost fl-only" type="button" data-allloc="FPSO"><span><span data-t="all">Todos</span> FPSO</span></button>
           <button class="btn ghost fl-only" type="button" data-allloc="Flotel"><span><span data-t="all">Todos</span> Flotel</span></button>
           <button class="btn ghost" type="button" id="btnLoadTeam"><svg class="i"><use href="#i-users"/></svg><span data-t="loadTeam">Usar equipe padrão</span></button>
+        </div>
         </div>
       </div>
     </section>
@@ -734,7 +755,7 @@ const I18N = {
   name:'Nome', company:'Empresa', func:'Função', local:'Local', person:'pessoa', all:'Todos',
   addPerson:'Adicionar pessoa', saveTeam:'Salvar como equipe padrão', loadTeam:'Usar equipe padrão',
   addTask:'Adicionar tarefa', bringPending:'Trazer pendentes do último RDC', repeatTimes:'Repetir horários do último RDC',
-  tapToAdd:'Toque para incluir:', phName:'Nome completo',
+  tapToAdd:'Toque para incluir:', rosterShow:n=>`Mostrar lista de nomes (${n})`, rosterHide:'Esconder lista de nomes', resFold:'Recolher equipe', resUnfold:'Mostrar equipe', resSumHint:'Toque para editar', resSumN:n=>`Equipe (${n}):`, phName:'Nome completo',
   emptyRes:'Nenhuma pessoa na equipe de hoje. Toque em um nome acima ou em <b>Adicionar pessoa</b>.',
   addPeopleFirst:'Adicione pessoas primeiro.', allMarked:x=>`Toda a equipe marcada como ${x}.`, maxPeople:n=>`O modelo comporta até ${n} pessoas.`,
   addBeforeSave:'Adicione pessoas antes de salvar a equipe padrão.', teamSaved:n=>`Equipe padrão salva (${n} pessoas).`,
@@ -805,7 +826,7 @@ const I18N = {
   name:'Name', company:'Company', func:'Function', local:'Location', person:'person', all:'All',
   addPerson:'Add person', saveTeam:'Save as default crew', loadTeam:'Use default crew',
   addTask:'Add task', bringPending:'Bring pending tasks from last RDC', repeatTimes:'Repeat times from last RDC',
-  tapToAdd:'Tap to add:', phName:'Full name',
+  tapToAdd:'Tap to add:', rosterShow:n=>`Show name list (${n})`, rosterHide:'Hide name list', resFold:'Collapse crew', resUnfold:'Show crew', resSumHint:'Tap to edit', resSumN:n=>`Crew (${n}):`, phName:'Full name',
   emptyRes:'No one in today’s crew yet. Tap a name above or <b>Add person</b>.',
   addPeopleFirst:'Add people first.', allMarked:x=>`Whole crew set to ${x}.`, maxPeople:n=>`The template holds up to ${n} people.`,
   addBeforeSave:'Add people before saving the default crew.', teamSaved:n=>`Default crew saved (${n} people).`,
@@ -1071,9 +1092,27 @@ function renderDatalists(){
   const fs=[...new Set([...(tx('funcs')||FUNCS),...roster.map(r=>r.func).filter(Boolean)])];
   $('#dlFuncs').innerHTML=fs.map(f=>`<option value="${esc(f)}">`).join('');
 }
+const UIK=V.p+'.v1.ui';
+let UI=Object.assign({rosterOpen:false,resFolded:false},store.get(UIK,{}));
+function saveUI(){store.set(UIK,UI)}
+function renderResFold(){
+  const n=roster.length, folded=UI.resFolded&&S.resources.length>0;
+  const bt=$('#btnRosterTgl');bt.hidden=!n;bt.setAttribute('aria-expanded',String(!!UI.rosterOpen));
+  $('#lblRosterTgl').textContent=UI.rosterOpen?tx('rosterHide'):tx('rosterShow',n);
+  $('#rosterBox').hidden=!n||!UI.rosterOpen;
+  const bf=$('#btnResFold');bf.hidden=!S.resources.length;bf.setAttribute('aria-expanded',String(!folded));
+  $('#lblResFold').textContent=folded?tx('resUnfold'):tx('resFold');
+  $('#resFull').hidden=folded;
+  const sum=$('#resSum');sum.hidden=!folded;
+  if(folded)sum.innerHTML=`<span class="slbl">${tx('resSumN',S.resources.length)}</span>`+S.resources.map(r=>`<span class="sname">${esc(r.name||'—')}${S.hasFlotel!==false&&r.local?` <small>${esc(r.local)}</small>`:''}</span>`).join('')+`<span class="shint">${tx('resSumHint')}</span>`;
+}
+$('#btnRosterTgl').onclick=()=>{UI.rosterOpen=!UI.rosterOpen;saveUI();renderResFold()};
+$('#btnResFold').onclick=()=>{UI.resFolded=!(UI.resFolded&&S.resources.length);if(UI.resFolded)UI.rosterOpen=false;saveUI();renderResFold()};
+$('#resSum').onclick=()=>{UI.resFolded=false;saveUI();renderResFold()};
 function renderRoster(){
   const used=new Set(S.resources.map(r=>r.name.trim().toUpperCase()));
   const el=$('#roster');
+  renderResFold();
   if(!roster.length){el.innerHTML='';return}
   el.innerHTML=`<span class="lbl" style="margin-right:4px">${tx('tapToAdd')}</span>`+roster.map((r,i)=>
     `<button type="button" class="rchip ${used.has(r.name.trim().toUpperCase())?'on':''}" data-r="${i}">${icon('plus')}${esc(r.name)}${r.func||r.local||r.company?` <small>· ${esc([r.company,r.func,r.local].filter(Boolean).join(' · '))}</small>`:''}</button>`).join('');
