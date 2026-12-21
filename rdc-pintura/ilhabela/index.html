@@ -191,6 +191,14 @@ body.no-flotel .fl-only{display:none!important}
   grid-template-columns:40px minmax(0,150px) minmax(0,1fr) auto;grid-template-areas:"n wo desc del" "n pob desc del" "n time time time" "n ph ph ph";gap:10px 12px}
 .task .n{grid-area:n;width:36px;height:36px;border-radius:50%;background:var(--rdc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
 .task .wo{grid-area:wo}.task .desc{grid-area:desc}.task .pob{grid-area:pob}.task .del{grid-area:del;align-self:start}
+.task .tbtns{grid-area:del;align-self:start;display:flex;gap:6px}
+.task .tbtns .del{grid-area:auto}
+.btn.hold-btn{min-height:var(--tap);white-space:nowrap}
+.task.held{background:var(--surface);border-style:dashed;grid-template-areas:"n tag tag del" "n wo desc del";opacity:.92}
+.task.held .n{background:var(--text-muted)}
+.hold-tag{grid-area:tag;align-self:center;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.held-sep{display:flex;align-items:center;gap:10px;margin:6px 0 -2px;font-size:13px;font-weight:700;color:var(--text-muted)}
+.held-sep::after{content:'';flex:1;border-top:1px dashed var(--border-mid)}
 .task .time{grid-area:time;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .task .desc textarea{min-height:100%;height:100%}
 .task .desc{display:flex;flex-direction:column}
@@ -373,6 +381,8 @@ body.no-flotel .fl-only{display:none!important}
   .rh-title{grid-column:1 / -1;order:-1;border-bottom:1px solid #9aa3b0}
   .rh-logo.r{border-left:none}
   .task{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"n wo del" "n pob pob" "desc desc desc" "time time time" "ph ph ph"}
+  .task.held{grid-template-areas:"n tag del" "n wo wo" "desc desc desc"}
+  .btn.hold-btn .hl{display:none}
   .ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .res-head{display:none}
   .res-row{grid-template-columns:28px minmax(0,1fr) var(--tap);grid-template-areas:"i n d" "i f d" "i l d";padding-bottom:6px;border-bottom:1px solid var(--border)}
@@ -445,6 +455,8 @@ body.no-flotel .fl-only{display:none!important}
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol>
@@ -754,6 +766,9 @@ const I18N = {
   fullName:'Nome completo', phFullName:'Ex: João da Silva', role:'Cargo / função', phRole:'Ex: Offshore Integrity Supervisor', sigPrev:'Prévia da assinatura',
   sigAdd:'Cadastrar assinatura', sigAddUse:'Cadastrar e usar', sigNeed:'Preencha nome e cargo para gerar a assinatura.', sigAdded:'Assinatura cadastrada.',
   noDate:'Sem data', openTag:'aberto', nPeople:n=>`${n} pessoa(s)`, nTasks:n=>`${n} tarefa(s)`, nPhotos:n=>`${n} foto(s)`,
+  holdBtn:'On hold', holdAria:n=>`Colocar a tarefa ${n} em On hold`, resumeBtn:'Retomar', resumeAria:n=>`Retomar a tarefa ${n}`,
+  holdTag:d=>`On hold${d?` desde ${d}`:''}`, heldSep:n=>`On hold · ${n} (não sai no PDF nem no Excel)`,
+  holdDone:'Tarefa em On hold: não sai no PDF nem no Excel deste dia e continua nos próximos RDCs até ser retomada.', resumed:'Tarefa retomada: volta a sair no relatório.', nHeld:n=>`${n} em On hold`,
   open:'Abrir', dupToday:'Duplicar para hoje', delRdc:d=>`Excluir RDC de ${d}`, savedReports:'Relatórios salvos', newRdc:'Novo RDC', noReports:'Nenhum relatório salvo ainda.',
   carryT:'Levar para outro aparelho', carryD:'Gera uma cópia do app com todos os relatórios, fotos, equipe e assinaturas dentro do arquivo. Copie esse arquivo para o tablet e abra: os dados aparecem sozinhos.',
   carryBtn:'Gerar app com os dados', carryBusy:'Gerando arquivo…', backup:'Backup (.json)', restore:'Restaurar backup',
@@ -822,6 +837,9 @@ const I18N = {
   fullName:'Full name', phFullName:'e.g. John Smith', role:'Role / position', phRole:'e.g. Offshore Integrity Supervisor', sigPrev:'Signature preview',
   sigAdd:'Add signature', sigAddUse:'Add and use', sigNeed:'Fill in name and role to generate the signature.', sigAdded:'Signature added.',
   noDate:'No date', openTag:'open', nPeople:n=>`${n} person(s)`, nTasks:n=>`${n} task(s)`, nPhotos:n=>`${n} photo(s)`,
+  holdBtn:'On hold', holdAria:n=>`Put task ${n} on hold`, resumeBtn:'Resume', resumeAria:n=>`Resume task ${n}`,
+  holdTag:d=>`On hold${d?` since ${d}`:''}`, heldSep:n=>`On hold · ${n} (not in the PDF or Excel)`,
+  holdDone:'Task on hold: it is left out of today’s PDF and Excel and stays in the next RDCs until you resume it.', resumed:'Task resumed: it is back in the report.', nHeld:n=>`${n} on hold`,
   open:'Open', dupToday:'Duplicate for today', delRdc:d=>`Delete RDC of ${d}`, savedReports:'Saved reports', newRdc:'New RDC', noReports:'No reports saved yet.',
   carryT:'Move to another device', carryD:'Creates a copy of the app with all reports, photos, crew and signatures inside the file. Copy this file to the tablet and open it: the data appears automatically.',
   carryBtn:'Create app with data', carryBusy:'Creating file…', backup:'Backup (.json)', restore:'Restore backup',
@@ -944,6 +962,9 @@ function blankReport(){
     unplanned:[{label:'',start:'',end:'',obs:'',fixed:false}],
     updatedAt:Date.now()};
 }
+const activeTasks=r=>(r.tasks||[]).filter(t=>!t.hold);
+const outR=r=>({...r,tasks:activeTasks(r)});
+const sortHeld=r=>{r.tasks=[...activeTasks(r),...(r.tasks||[]).filter(t=>t.hold)];return r};
 function normalize(r){
   const b=blankReport(); r=Object.assign(blankReport(),r||{});   // b fica intacto com os valores padrão
   r.weather=Object.assign({sunny:false,windy:false,raining:false},r.weather||{});
@@ -957,6 +978,7 @@ function normalize(r){
   if(!Array.isArray(r.unplanned)||r.unplanned.length!==1) r.unplanned=b.unplanned;
   r.resources=(r.resources||[]).slice(0,MAX_RES); r.tasks=(r.tasks||[]).slice(0,MAX_TASKS);
   r.tasks.forEach(t=>{if(!Array.isArray(t.photos))t.photos=[]});
+  sortHeld(r);
   if(typeof r.hasFlotel!=='boolean')r.hasFlotel=flotelDefault(r.unit);
   if(!r.hasFlotel){r.resources.forEach(x=>x.local='FPSO');r.tasks.forEach(t=>t.team='FPSO')}
   return r;
@@ -1125,7 +1147,20 @@ $('#btnLoadTeam').onclick=()=>{
 
 /* ───────── RENDER: TAREFAS ───────── */
 const STEPS=[0,25,50,75,100];
+/* On hold: a tarefa fica guardada no RDC (e passa para os próximos ao duplicar ou trazer pendentes),
+   mas não sai no PDF, na prévia, no Excel nem na aba de fotos até ser retomada. Ficam sempre no fim da lista,
+   para a numeração da tela bater com a do relatório. */
+function heldHTML(t,i){
+  return `<div class="task held" data-i="${i}">
+    <div class="n" title="On hold">${icon('pause')}</div>
+    <span class="hold-tag">${tx('holdTag',fmtDateBR(t.hold===true?'':t.hold))}</span>
+    <div class="field wo"><input class="in mono" id="t-wo-${i}" inputmode="numeric" placeholder="${tx('phWo')}" value="${esc(t.wo)}" data-f="wo" autocomplete="off" aria-label="WO"><span class="wo-hint" data-hint></span></div>
+    <div class="field desc"><textarea class="in" id="t-desc-${i}" data-f="desc" aria-label="${tx('desc')}" rows="2">${esc(t.desc)}</textarea></div>
+    <div class="tbtns"><button class="btn primary hold-btn" type="button" data-resume aria-label="${tx('resumeAria',i+1)}">${icon('play')}<span>${tx('resumeBtn')}</span></button>
+      <button class="btn icon ghost danger del" type="button" data-del="${i}" aria-label="${tx('removeTask',i+1)}">${icon('trash')}</button></div></div>`;
+}
 function taskHTML(t,i){
+  if(t.hold)return heldHTML(t,i);
   return `<div class="task" data-i="${i}">
     <div class="n">${i+1}</div>
     <div class="field wo"><label for="t-wo-${i}">WO</label><input class="in mono" id="t-wo-${i}" inputmode="numeric" placeholder="${tx('phWo')}" value="${esc(t.wo)}" data-f="wo" autocomplete="off">
@@ -1133,7 +1168,8 @@ function taskHTML(t,i){
     <div class="field pob"><label for="t-pob-${i}">POB</label><div class="stepper"><button type="button" data-step="-1" aria-label="${tx('pobLess')}">−</button>
       <input id="t-pob-${i}" inputmode="numeric" value="${esc(t.pob)}" data-f="pob"><button type="button" data-step="1" aria-label="${tx('pobMore')}">+</button></div></div>
     <div class="field desc"><label for="t-desc-${i}">${tx('desc')}</label><textarea class="in" id="t-desc-${i}" data-f="desc" placeholder="${tx('phDesc')}">${esc(t.desc)}</textarea></div>
-    <button class="btn icon ghost danger del" type="button" data-del="${i}" aria-label="${tx('removeTask',i+1)}">${icon('trash')}</button>
+    <div class="tbtns"><button class="btn hold-btn" type="button" data-hold aria-label="${tx('holdAria',i+1)}">${icon('pause')}<span class="hl">${tx('holdBtn')}</span></button>
+      <button class="btn icon ghost danger del" type="button" data-del="${i}" aria-label="${tx('removeTask',i+1)}">${icon('trash')}</button></div>
     <div class="time">
       ${V.activity?`<div class="field"><span class="lbl">${tx('activity')}</span><div class="loc tact" role="group" aria-label="${tx('activityOf',i+1)}">${ACTS.map(l=>`<button type="button" data-act="${l}" aria-pressed="${t.activity===l}">${l}</button>`).join('')}</div></div>`:''}
       <div class="field"><span class="lbl">${tx('team')}</span><div class="loc tteam" role="group" aria-label="${tx('teamOf',i+1)}">${LOCS().map(l=>`<button type="button" data-team="${l}" aria-pressed="${t.team===l}">${l}</button>`).join('')}</div></div>
@@ -1186,7 +1222,8 @@ $('#photoCam').addEventListener('change',e=>{addPhotos(e.target.files);e.target.
 $('#photoGal').addEventListener('change',e=>{addPhotos(e.target.files);e.target.value=''});
 function renderTasks(){
   const L=$('#taskList');
-  L.innerHTML=S.tasks.length?S.tasks.map(taskHTML).join(''):`<div class="empty">${tx('emptyTasks')}</div>`;
+  sortHeld(S);const nA=activeTasks(S).length,nH=S.tasks.length-nA;
+  L.innerHTML=S.tasks.length?S.tasks.map((t,i)=>(i===nA&&nH?`<div class="held-sep">${icon('pause')}${tx('heldSep',nH)}</div>`:'')+taskHTML(t,i)).join(''):`<div class="empty">${tx('emptyTasks')}</div>`;
   $('#btnAddTask').disabled=S.tasks.length>=MAX_TASKS;
 }
 $('#taskList').addEventListener('input',e=>{
@@ -1229,14 +1266,17 @@ $('#taskList').addEventListener('click',e=>{
   const p=e.target.closest('[data-p]');
   if(p){S.tasks[i].progress=Number(p.dataset.p);card.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b===p)));card.querySelector('[data-f=progress]').value='';refreshPhotos(i);touch();return}
   if(e.target.closest('[data-xr]')){openCompletion(i);return}
+  if(e.target.closest('[data-hold]')){S.tasks[i].hold=S.date||todayISO();renderTasks();touch();toast(tx('holdDone'));return}
+  if(e.target.closest('[data-resume]')){delete S.tasks[i].hold;renderTasks();touch();toast(tx('resumed'));
+    document.querySelector(`.task[data-i="${activeTasks(S).length-1}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});return}
 });
 $('#btnAddTask').onclick=()=>{
   if(S.tasks.length>=MAX_TASKS)return;
-  const prev=S.tasks[S.tasks.length-1];
+  const act=activeTasks(S),prev=act[act.length-1];
   const locs=[...new Set(S.resources.filter(r=>(r.name||'').trim()).map(r=>r.local).filter(Boolean))];
   const team=S.hasFlotel===false?'FPSO':prev&&prev.team?prev.team:(locs.length===1?locs[0]:'');   // equipe toda num local só → já vem marcado
   S.tasks.push({wo:'',desc:'',team,activity:prev&&prev.activity?prev.activity:'',pob:prev?prev.pob:String(S.resources.length||''),start:prev?prev.start:'06:00',end:prev?prev.end:'18:00',progress:'',photos:[]});
-  renderTasks();touch();document.getElementById(`t-wo-${S.tasks.length-1}`)?.focus();
+  renderTasks();touch();document.getElementById(`t-wo-${activeTasks(S).length-1}`)?.focus();
 };
 $('#btnPending').onclick=()=>{
   const last=lastReport();
@@ -1290,7 +1330,8 @@ function refreshCounts(){
   const nr=S.resources.filter(r=>r.name.trim()).length, nt=S.tasks.length, tu=totalOf('flotel')+totalOf('fpso');
   const nF=S.resources.filter(r=>r.local==='FPSO').length,nL=S.resources.filter(r=>r.local==='Flotel').length;
   $('#pillRes').textContent=`${S.resources.length} / ${MAX_RES}`+(S.hasFlotel===false?'':nF||nL?` · FPSO ${nF} · Flotel ${nL}`:''); $('#navRes').textContent=`${nr}/${MAX_RES}`;
-  $('#pillTasks').textContent=`${nt} / ${MAX_TASKS}`; $('#navTasks').textContent=`${nt}/${MAX_TASKS}`;
+  const nH=S.tasks.filter(t=>t.hold).length;
+  $('#pillTasks').textContent=`${nt-nH} / ${MAX_TASKS}`+(nH?` · ${tx('nHeld',nH)}`:''); $('#navTasks').textContent=`${nt-nH}/${MAX_TASKS}`;
   $('#pillUnp').textContent=S.hasFlotel===false?`FPSO ${fmtDur(totalOf('fpso'))}`:`Flotel ${fmtDur(totalOf('flotel'))} · FPSO ${fmtDur(totalOf('fpso'))}`; $('#navUnp').textContent=fmtDur(tu);
   $('#pillUnpl').textContent=fmtDur(totalOf('unplanned'));$('#navUnpl').textContent=fmtDur(totalOf('unplanned'));
 }
@@ -1344,10 +1385,10 @@ function photoSheetHTML(r){
       <div class="pgrid">${t.photos.filter(p=>PH[p.id]).map((p,j)=>`<figure><div class="pimg"><img src="${printSrc('rdc',p.id)}" alt=""></div><figcaption>Foto ${j+1}${p.cap?` · ${esc(p.cap)}`:''}</figcaption></figure>`).join('')}</div></div>`).join('')}
   </div>`;
 }
-const allSheets=r=>sheetHTML(r)+photoSheetHTML(r);
+const allSheets=r=>{r=outR(r);return sheetHTML(r)+photoSheetHTML(r)};   // tarefas On hold ficam de fora
 function openPreview(){
   persist();
-  buildPrintImages('rdc',S.tasks.flatMap(t=>(t.photos||[]).map(p=>p.id)));
+  buildPrintImages('rdc',rdcPhotoIds());
   const L=$('#layer');
   L.innerHTML=`<div class="pv" role="dialog" aria-modal="true" aria-label="${tx('previewAria')}">
     <div class="pv-bar"><h3>RDC ${fmtDateBR(S.date)}</h3>
@@ -1366,7 +1407,7 @@ function openPreview(){
 }
 async function printReport(){
   toast(tx('preparingPdf'));
-  await buildPrintImages('rdc',[...S.tasks.flatMap(t=>(t.photos||[]).map(p=>p.id))]);
+  await buildPrintImages('rdc',rdcPhotoIds());
   preparePrint();
   setTimeout(()=>window.print(),150);
 }
@@ -1402,7 +1443,7 @@ const prnOk=(mode,id)=>PRN[mode][id]&&PRN[mode][id].src===PH[id].data;
 const printSrc=(mode,id)=>prnOk(mode,id)?PRN[mode][id].data:PH[id].data;
 /* Prepara as versões reduzidas do RDC em segundo plano (como no Execution Report), para que
    qualquer caminho de impressão — botão, menu do navegador ou Excel — use fotos leves. */
-const rdcPhotoIds=()=>S.tasks.flatMap(t=>(t.photos||[]).map(p=>p.id));
+const rdcPhotoIds=()=>activeTasks(S).flatMap(t=>(t.photos||[]).map(p=>p.id));
 function warmPrint(){clearTimeout(warmPrint.t);warmPrint.t=setTimeout(()=>buildPrintImages('rdc',rdcPhotoIds()),600)}
 
 /* ───────── EXPORTAR EXCEL (preenche o modelo RDC Rev.5) ───────── */
@@ -1448,7 +1489,7 @@ async function exportXlsx(){
     if(extra){xml=insertResourceRows(xml,extra);
       let wb=fflate.strFromU8(files['xl/workbook.xml']);
       wb=wb.replace(/\$AQ\$(\d+)/,(m,n)=>'$AQ$'+(+n+extra));files['xl/workbook.xml']=fflate.strToU8(wb)}
-    const extraT=Math.max(0,S.tasks.length-TPL_TASKS), T0=R(37), TL=T0+TPL_TASKS-1;   // TL = última linha original de Tarefas
+    const extraT=Math.max(0,activeTasks(S).length-TPL_TASKS), T0=R(37), TL=T0+TPL_TASKS-1;   // TL = última linha original de Tarefas
     if(!V.activity&&!xml.includes(`ref="AJ${TL}:AQ${TL}"`))   // modelo Rev.5: a 10ª linha de Tarefas não tem o Progresso mesclado (o % não cabia)
       xml=xml.replace(/<mergeCells count="(\d+)">/,(m,c)=>`<mergeCells count="${+c+1}"><mergeCell ref="AJ${TL}:AQ${TL}"/>`);
     if(extraT){xml=insertRowsAt(xml,TL,extraT);
@@ -1459,7 +1500,7 @@ async function exportXlsx(){
     setCell(doc,'F14',dateSerial(S.date));
     setCell(doc,'E16',S.weather.sunny?'X':''); setCell(doc,'J16',S.weather.windy?'X':''); setCell(doc,'N16',S.weather.raining?'X':'');
     for(let i=0;i<TPL_RES+extra;i++){const r=S.resources[i]||{};setCell(doc,`C${23+i}`,(r.name||'').trim());if(V.company){setCell(doc,`P${23+i}`,r.company||'');setCell(doc,`AC${23+i}`,(r.func||'').trim());setCell(doc,`AN${23+i}`,r.local||'')}else{setCell(doc,`P${23+i}`,(r.func||'').trim());setCell(doc,`AC${23+i}`,r.local||'')}}
-    for(let i=0;i<TPL_TASKS+extraT;i++){const t=S.tasks[i]||{},row=T0+i;if(extraT)setCell(doc,`B${row}`,i+1);
+    for(let i=0;i<TPL_TASKS+extraT;i++){const t=activeTasks(S)[i]||{},row=T0+i;if(extraT)setCell(doc,`B${row}`,i+1);
       const wo=String(t.wo||'').trim();setCell(doc,`C${row}`,/^\d+$/.test(wo)?Number(wo):wo);
       setCell(doc,`G${row}`,(t.desc||'').trim());
       setCell(doc,`P${row}`,t.pob===''||t.pob==null?'':Number(t.pob));
@@ -1533,7 +1574,7 @@ function insertRowsAt(xml,LAST,n){
 /* Aba "Registro Fotográfico": 2 fotos por linha, legenda embaixo, agrupadas por tarefa */
 const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function addPhotoSheet(files){
-  const blocks=S.tasks.map((t,i)=>({t,i,ps:(t.photos||[]).filter(p=>PH[p.id])})).filter(b=>b.ps.length);
+  const blocks=activeTasks(S).map((t,i)=>({t,i,ps:(t.photos||[]).filter(p=>PH[p.id])})).filter(b=>b.ps.length);
   if(!blocks.length)return 0;
   const enc=new TextEncoder();
   const ST_BAR=52, ST_TXT=69, ST_CAP=67;          // estilos já existentes no modelo Rev.5
@@ -1761,7 +1802,7 @@ function openHistory(){
   const L=$('#layer');
   const items=history.map(h=>{const r=normalize(JSON.parse(JSON.stringify(h)));const nt=r.tasks.length,np=r.resources.filter(x=>x.name).length,nf=photoRefs(r).length;
     return `<div class="hitem ${h.id===S.id?'cur':''}"><div class="d">${fmtDateBR(r.date)||tx('noDate')} <span style="font-weight:500;color:var(--text-muted);font-size:13px">${weekday(r.date,true)}</span>${h.id===S.id?`<span class="tag">${tx('openTag')}</span>`:''}</div>
-      <div class="m">${esc(r.unit)} · ${tx('nPeople',np)} · ${tx('nTasks',nt)}${nf?` · ${tx('nPhotos',nf)}`:''}</div>
+      <div class="m">${esc(r.unit)} · ${tx('nPeople',np)} · ${tx('nTasks',nt)}${r.tasks.some(t=>t.hold)?` (${tx('nHeld',r.tasks.filter(t=>t.hold).length)})`:''}${nf?` · ${tx('nPhotos',nf)}`:''}</div>
       <div class="a">${h.id!==S.id?`<button class="btn sm" type="button" data-open="${h.id}">${icon('file')}${tx('open')}</button>`:''}
         <button class="btn sm" type="button" data-dup="${h.id}">${icon('copy')}${tx('dupToday')}</button>
         <button class="btn sm ghost danger" type="button" data-rm="${h.id}" aria-label="${tx('delRdc',fmtDateBR(r.date))}">${icon('trash')}</button></div></div>`}).join('');
